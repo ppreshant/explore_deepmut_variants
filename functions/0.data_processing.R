@@ -86,7 +86,8 @@ filter_data <- function(
   print_stats = FALSE
 ) {
 
-  filtered <- df |> filter(if_all(all_of(filter_columns), \(ct) ct >= count_threshold))
+  filtered <- df |> filter(if_all(all_of(filter_columns), \(ct) ct >= count_threshold)) |>
+    mutate(index = row_number()) # add an index column for joining datasets
 
   fil_variants <- nrow(filtered)
   fil_reads <- sum(filtered$Input_count)
