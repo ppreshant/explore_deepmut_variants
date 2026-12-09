@@ -92,6 +92,7 @@ make_contribution_table <- function(df) {
   net_catalysis_by_position <- variants |>
     group_by(position) |>
     summarise(
+      variant_index = list(index), # Indices of variants mutated at this position.
       net_catalysis_robust = if (all(is.na(net_catalysis))) {
         NA_real_
       } else {
@@ -141,10 +142,10 @@ make_contribution_table <- function(df) {
       wt_nucleotide,
       total_mutations,
       net_catalysis_robust,
+      total_net_catalysis_mean,
+      variant_index,
       total_relative_catalysis_mean,
       total_relative_leak_mean,
-      total_net_catalysis_mean,
-      net_catalysis_robust,
       total_relative_catalysis_sum,
       total_relative_leak_sum,
       total_net_catalysis_sum,
