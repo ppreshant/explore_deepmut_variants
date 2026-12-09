@@ -93,34 +93,43 @@ annotation_df <- bind_rows(
 ```
 
 # Mapping contribution to each nucleotide position
+across the ribozyme sequence
 
-## Mapping catalysis scores across the ribozyme sequence
+## Mapping robust catalysis scores 
+Robust => 90 percentile of all variant scores containing that mutation.
 
-The table below counts substitutions and sums the WT-normalised score changes
-for each destination nucleotide at each position. Indels are excluded, and a multi-mutant contributes its complete score change to each of its substitutions.
-
-```{r contribution_data_net_cat}
+```{r contribution_robust_cat}
 subset_data <- filter_data(data, 2)$filtered # count >= 2
 
 contribution1 <- make_contribution_table(subset_data)
 
+plot_contribution_across_sequence(contribution1, "net_catalysis_robust") + annotate_sequence(annotation_df)
+
+ggsave(str_c(base_path,"/robust_spatial_plot.png"), width = 8, height = 6)
+```
+
+
+## Average catalysis scores
+
+The plot below counts substitutions and sums the WT-normalised score changes
+for each destination nucleotide at each position. Indels are excluded, and a multi-mutant contributes its complete score change to each of its substitutions.
+
+```{r contribution_data_net_cat}
 # plot total_net catalysis across positions
 plt_spatial <- 
   plot_contribution_across_sequence(contribution1, "total_net_catalysis_mean")
 
 ```
 
-## Show secondary structure with contribution scores
+### Show secondary structure with contribution scores
 
 ```{r}
-source("functions/3.spatial_plot.R") # temp
-
 annotated_plt <-
   plt_spatial + annotate_sequence(annotation_df)
 
 annotated_plt
 
-ggsave(str_c(base_path,"/spatial_plot.png"), annotated_plt, width = 8, height = 6)
+ggsave(str_c(base_path,"/avg_spatial_plot.png"), annotated_plt, width = 8, height = 6)
 ```
 
 
