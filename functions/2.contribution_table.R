@@ -129,3 +129,40 @@ make_contribution_table <- function(df) {
       everything()
     )
 }
+
+add_mirrored_numbering <- function(contri_df = contribution_df, sec_structure_df = secondary_structure) {
+  # Add mirrored numbering for plotting, with the first half of the sequence numbered normally
+  # and the second half numbered in reverse.
+  original_columns <- colnames(contri_df)
+  sec_str_columns <- colnames(sec_structure_df)
+
+  updated_df <- left_join(contri_df, 
+      sec_structure_df,
+      by = join_by(between(position, start, end))
+    ) |> 
+
+    # Add mirrored numbering
+    mutate(mirror_position = position) |> # initialize mirror_position with original position
+
+    # Each structure Name's 2nd set numberes based on the 1st set 
+    # hairpins: (3' arm copies the 5' arm numbering but reversed; ex: 1:5 -> 5:1)
+    # ignore for now?:/ loops: allocate 1st set numbering to 2nd set (add fractions if counts are different)
+    mutate(
+      mirror_position = case_when(
+        Name == "hairpin" & position > (start + end) / 2 ~ (start + end) - position + 1,
+        Name == "loop" & position > (start + end) / 2 ~ start + (position - start) * (end - start) / (end - start),
+        TRUE ~ mirror_position
+      )
+    ) |>
+
+
+
+    
+    mutate(
+      mirror_position = if_else(
+        position > max(position) / 2,
+        max(position) - position + 1,
+        position
+      )
+    ) |>
+}
