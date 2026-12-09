@@ -109,7 +109,7 @@ make_contribution_table <- function(df) {
       total_mutations = rowSums(
         pick(matches("^x>[ACGT]_count$")),
         na.rm = TRUE
-      ), # Total substitutions at this position.
+      ) |> as.integer(), # Total substitutions at this position.
       total_relative_catalysis_sum = rowSums(
         pick(matches("^x>[ACGT]_relative_catalysis_sum$")),
         na.rm = TRUE
