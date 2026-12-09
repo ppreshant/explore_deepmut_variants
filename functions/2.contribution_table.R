@@ -49,6 +49,11 @@ make_contribution_table <- function(df) {
       relative_catalysis_mean = mean(catalysis_change), # Mean catalysis change.
       relative_leak_mean = mean(leak_change), # Mean leak change.
       net_catalysis_mean = mean(net_catalysis_change), # Mean net change.
+      net_catalysis_robust = if (all(is.na(net_catalysis))) {
+        NA_real_
+      } else {
+        quantile(net_catalysis, probs = 0.9, na.rm = TRUE, names = FALSE)
+      }, # 90th percentile of variant scores for this substitution.
       .groups = "drop"
     ) |>
     # Add zero-count rows so every position has all four destination bases.
@@ -62,7 +67,8 @@ make_contribution_table <- function(df) {
         net_catalysis_sum = 0,
         relative_catalysis_mean = NA_real_,
         relative_leak_mean = NA_real_,
-        net_catalysis_mean = NA_real_
+        net_catalysis_mean = NA_real_,
+        net_catalysis_robust = NA_real_
       )
     ) |>
     mutate(wt_nucleotide = wt_nucleotides[position]) |>
@@ -76,12 +82,26 @@ make_contribution_table <- function(df) {
         net_catalysis_sum,
         relative_catalysis_mean,
         relative_leak_mean,
-        net_catalysis_mean
+        net_catalysis_mean,
+        net_catalysis_robust
       ),
       names_glue = "x>{mutant_nucleotide}_{.value}"
     )
 
+  # Calculate a position-level robust score from variant-level net catalysis.
+  net_catalysis_by_position <- variants |>
+    group_by(position) |>
+    summarise(
+      net_catalysis_robust = if (all(is.na(net_catalysis))) {
+        NA_real_
+      } else {
+        quantile(net_catalysis, probs = 0.9, na.rm = TRUE, names = FALSE)
+      },
+      .groups = "drop"
+    )
+
   by_nucleotide |>
+    left_join(net_catalysis_by_position, by = "position") |>
     mutate(
       total_mutations = rowSums(
         pick(matches("^x>[ACGT]_count$")),
@@ -120,9 +140,11 @@ make_contribution_table <- function(df) {
       position,
       wt_nucleotide,
       total_mutations,
+      net_catalysis_robust,
       total_relative_catalysis_mean,
       total_relative_leak_mean,
       total_net_catalysis_mean,
+      net_catalysis_robust,
       total_relative_catalysis_sum,
       total_relative_leak_sum,
       total_net_catalysis_sum,
