@@ -100,6 +100,8 @@ The table below counts substitutions and sums the WT-normalised score changes
 for each destination nucleotide at each position. Indels are excluded, and a multi-mutant contributes its complete score change to each of its substitutions.
 
 ```{r contribution_data_net_cat}
+
+source("functions/2.contribution_table.R") # temp
 subset_data <- filter_data(data, 2)$filtered # count >= 2
 
 contribution1 <- make_contribution_table(subset_data)
@@ -109,6 +111,30 @@ plt_spatial <-
   plot_contribution_across_sequence(contribution1, "total_net_catalysis_mean")
 
 ```
+
+### Exploratory analysis of contribution scores
+Grab 5 rows from the contribution table
+
+```{r}
+
+contr_5 <- contribution1 |>
+  arrange(desc(total_mutations)) |>
+  slice(c(1,3,30, 50, 90))
+
+# plot distributions of total and average scores
+ggplot(contribution1, aes(y = total_mutations)) +
+  geom_histogram(bins = 30)
+
+# net cat avg
+ggplot(contribution1, aes(y = total_net_catalysis_mean)) +
+  geom_histogram(bins = 30)
+
+# net catalysis robust score distribution
+ggplot(contribution1, aes(y = net_catalysis_robust)) +
+  geom_histogram(bins = 30)
+
+```
+
 
 ## Show secondary structure with contribution scores
 
