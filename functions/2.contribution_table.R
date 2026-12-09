@@ -98,6 +98,7 @@ make_contribution_table <- function(df) {
   net_catalysis_by_position <- variants |>
     group_by(position) |>
     summarise(
+      variant_index = list(index), # Indices of variants mutated at this position.
       net_catalysis_robust = get_percentile_score(net_catalysis, 0.9),
       net_catalysis_median = get_percentile_score(net_catalysis, 0.5),
       .groups = "drop"
@@ -145,6 +146,7 @@ make_contribution_table <- function(df) {
       total_mutations,
       net_catalysis_robust,
       net_catalysis_median,
+      variant_index,
       total_relative_catalysis_mean,
       total_relative_leak_mean,
       total_net_catalysis_mean,
