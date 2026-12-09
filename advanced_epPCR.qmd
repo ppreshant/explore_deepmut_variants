@@ -107,7 +107,23 @@ plot_contribution_across_sequence(contribution1, "net_catalysis_robust") + annot
 
 ggsave(str_c(base_path,"/robust_spatial_plot.png"), width = 8, height = 6)
 ```
+### Compare with median catalysis scores
 
+Plotting medians only
+```{r}
+plt_contr_median <- 
+  {plot_contribution_across_sequence(contribution1, "net_catalysis_median") + annotate_sequence(annotation_df)} |> print()
+
+```
+
+Compare median with 90th percentile scores
+
+```{r}
+plt_contr_median + geom_point(aes(y = net_catalysis_robust), colour = "blue") +
+  geom_line(aes(y = net_catalysis_robust), colour = "blue", alpha = 0.4)
+
+ggsave(str_c(base_path,"/robust_spatial_plot_comparison.png"), width = 8, height = 6)
+```
 
 ## Average catalysis scores
 
@@ -120,6 +136,19 @@ plt_spatial <-
   plot_contribution_across_sequence(contribution1, "total_net_catalysis_mean")
 
 ```
+### exploratory plots 
+- (No) Average depends mostly on total mutation count?
+- (good correlation) correlate average vs robust net catalysis scores
+  - median and robust scores are highly correlated (Except 3 outliers), ; (is it?) but the robust score is more sensitive to outliers and may better capture the effect of rare but highly beneficial mutations. 
+
+```{r}
+ggplot(contribution1, aes(x = net_catalysis_robust, y = net_catalysis_median)) +
+  geom_point() +
+  geom_smooth(method = "lm") +
+  labs(title = "Average catalysis vs. robust catalysis scores across the ribozyme sequence")
+
+```
+
 
 ### Show secondary structure with contribution scores
 
