@@ -101,6 +101,7 @@ Robust => 90 percentile of all variant scores containing that mutation.
 ```{r contribution_robust_cat}
 subset_data <- filter_data(data, 2)$filtered # count >= 2
 
+source("functions/2.contribution_table.R") # temp
 contribution1 <- make_contribution_table(subset_data)
 
 plot_contribution_across_sequence(contribution1, "net_catalysis_robust") + annotate_sequence(annotation_df)
@@ -177,4 +178,17 @@ plot_contribution_across_sequence(contribution1, "total_relative_catalysis_mean"
 
 # plot total_relative catalysis across positions
 plot_contribution_across_sequence(contribution1, "total_relative_leak_mean") + annotate_sequence(annotation_df)
+```
+
+## Spatial distributions of reduced datasets 
+- Exploring nham = 1
+
+```{r}
+nham1_data <- filter(subset_data, Nham_nt <= 1) # single mutants (count >= 2)
+
+contr_nham1 <- make_contribution_table(nham1_data)
+
+plot_contribution_across_sequence(contr_nham1, "net_catalysis_robust") + annotate_sequence(annotation_df)
+
+# ggsave(str_c(base_path,"/robust_spatial_plot.png"), width = 8, height = 6)
 ```
